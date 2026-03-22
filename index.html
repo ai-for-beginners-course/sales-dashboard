@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f6f8fa;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --border: #e3e8ef;
+    --border-strong: #cdd5df;
+    --text-primary: #0d1117;
+    --text-secondary: #57606a;
+    --text-muted: #8c959f;
+    --stripe-blue: #635bff;
+    --stripe-blue-light: #ebe9ff;
+    --stripe-blue-mid: #8b87ff;
+    --accent-green: #12b76a;
+    --accent-green-bg: #ecfdf5;
+    --accent-red: #f04438;
+    --accent-orange: #f79009;
+    --accent-purple: #7c3aed;
+    --shadow-sm: 0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+    --shadow-md: 0 4px 8px -2px rgba(16,24,40,.08), 0 2px 4px -2px rgba(16,24,40,.04);
+    --shadow-lg: 0 12px 24px -4px rgba(16,24,40,.1), 0 4px 8px -2px rgba(16,24,40,.04);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --sidebar-w: 220px;
+  }
+
+  html, body { height: 100%; }
+  body {
+    font-family: 'Albert Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    display: flex;
+  }
+
+  /* ── SIDEBAR ─────────────────────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #635bff 0%, #8b87ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-mark svg { width: 16px; height: 16px; fill: white; }
+  .logo-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+  .logo-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .nav-section {
+    padding: 12px 10px 4px;
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+    margin-bottom: 1px;
+  }
+  .nav-item:hover { background: var(--bg); color: var(--text-primary); }
+  .nav-item.active { background: var(--stripe-blue-light); color: var(--stripe-blue); }
+  .nav-item.active svg { stroke: var(--stripe-blue); }
+  .nav-item svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.8; fill: none; flex-shrink: 0; }
+
+
+  .sidebar-footer {
+    padding: 12px 10px;
+    border-top: 1px solid var(--border);
+  }
+  .sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+  .sidebar-user:hover { background: var(--bg); }
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #635bff, #12b76a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  .user-role { font-size: 10px; color: var(--text-muted); }
+
+  /* ── MAIN ─────────────────────────────────────────────────── */
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  /* ── TOPBAR ───────────────────────────────────────────────── */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+  }
+  .topbar-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 3px;
+    gap: 2px;
+  }
+  .filter-btn {
+    padding: 5px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .filter-btn:hover { color: var(--text-primary); }
+  .filter-btn.active {
+    background: var(--surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+    font-weight: 600;
+  }
+
+  .btn-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-icon:hover { border-color: var(--border-strong); }
+  .btn-icon svg { width: 15px; height: 15px; stroke: var(--text-secondary); stroke-width: 1.8; fill: none; }
+
+  /* ── PAGE CONTENT ─────────────────────────────────────────── */
+  .content { padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── KPI ROW ──────────────────────────────────────────────── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+    animation: fadeUp 0.4s ease both;
+  }
+  .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .kpi-card:nth-child(1) { animation-delay: 0.0s; }
+  .kpi-card:nth-child(2) { animation-delay: 0.06s; }
+  .kpi-card:nth-child(3) { animation-delay: 0.12s; }
+  .kpi-card:nth-child(4) { animation-delay: 0.18s; }
+
+  .kpi-accent-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.8px;
+    line-height: 1;
+    margin-bottom: 10px;
+  }
+  .kpi-footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .kpi-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+  }
+  .kpi-pill.up { background: var(--accent-green-bg); color: var(--accent-green); }
+  .kpi-pill.blue { background: var(--stripe-blue-light); color: var(--stripe-blue); }
+
+  /* ── CHART CARDS ──────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    animation: fadeUp 0.45s ease both;
+    animation-delay: 0.2s;
+  }
+  .card-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.1px;
+  }
+  .card-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .card-body { padding: 18px 22px; }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* ── TWO-COL GRID ─────────────────────────────────────────── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+
+  /* ── REP TABLE ────────────────────────────────────────────── */
+  .rep-table { width: 100%; border-collapse: collapse; }
+  .rep-table th {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 0 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .rep-table th:not(:first-child) { text-align: right; }
+  .rep-table td { padding: 11px 0; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .rep-table tr:last-child td { border-bottom: none; }
+  .rep-table td:not(:first-child) { text-align: right; }
+
+  .rep-name-cell { display: flex; align-items: center; gap: 10px; }
+  .rep-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+  }
+  .rep-name { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+  .rep-units { font-size: 10.5px; color: var(--text-muted); }
+
+  .bar-cell { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+  .bar-track {
+    width: 80px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 4px; }
+
+  .amount { font-size: 13px; font-weight: 700; color: var(--text-primary); min-width: 66px; }
+  .margin-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 20px;
+    background: var(--accent-green-bg);
+    color: var(--accent-green);
+    white-space: nowrap;
+  }
+
+  /* ── REGION CARDS ─────────────────────────────────────────── */
+  .region-list { display: flex; flex-direction: column; gap: 12px; }
+  .region-item {}
+  .region-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+  }
+  .region-name { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+  .region-val { font-size: 12.5px; font-weight: 700; color: var(--text-primary); }
+  .region-bar-track {
+    height: 5px;
+    background: var(--bg);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 3px;
+  }
+  .region-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .region-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-muted); }
+
+  /* ── DONUT + SEGMENTS ─────────────────────────────────────── */
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .donut-chart-wrap { position: relative; flex-shrink: 0; }
+  .donut-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .donut-center-val { font-size: 17px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.5px; }
+  .donut-center-lbl { font-size: 9.5px; color: var(--text-muted); font-weight: 500; margin-top: 1px; }
+
+  .seg-list { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .seg-item { display: flex; align-items: center; gap: 8px; }
+  .seg-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .seg-label { font-size: 11.5px; color: var(--text-secondary); flex: 1; }
+  .seg-pct { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+  .seg-mgn { font-size: 10.5px; color: var(--text-muted); min-width: 38px; text-align: right; }
+
+  /* ── CATEGORY BARS ────────────────────────────────────────── */
+  .cat-list { display: flex; flex-direction: column; gap: 12px; }
+  .cat-item {}
+  .cat-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .cat-name { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+  .cat-stats { display: flex; align-items: center; gap: 8px; }
+  .cat-rev { font-size: 12px; font-weight: 700; color: var(--text-primary); }
+  .cat-mgn-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 20px;
+  }
+  .cat-bar-track { height: 6px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+  /* ── ANIMATIONS ───────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── SCROLLBAR ────────────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+
+  /* ── DIVIDER ─────────────────────────────────────────────── */
+  .divider { height: 1px; background: var(--border); }
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </div>
+    <div>
+      <div class="logo-name">Velox</div>
+      <div class="logo-sub">Sales Analytics</div>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <a class="nav-item active">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="avatar">SA</div>
+      <div>
+        <div class="user-name">Sales Admin</div>
+        <div class="user-role">Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ───────────────────────────────────────────────── -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Sales Dashboard</div>
+      <div class="topbar-sub">Jan 2024 – Jun 2025 &nbsp;·&nbsp; All regions</div>
+    </div>
+    <div class="topbar-right">
+      <div class="filter-group">
+        <button class="filter-btn active" onclick="setYear('all',this)">All time</button>
+        <button class="filter-btn" onclick="setYear('2024',this)">2024</button>
+        <button class="filter-btn" onclick="setYear('2025',this)">2025</button>
+      </div>
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="16" y2="18"/></svg>
+      </div>
+      <div class="btn-icon">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Page Content -->
+  <div class="content">
+
+    <!-- KPI Row -->
+    <div class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card">
+        <div class="kpi-accent-bar" style="background:linear-gradient(90deg,#635bff,#8b87ff)"></div>
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value" id="kpi-rev">—</div>
+        <div class="kpi-footer">
+          <span class="kpi-pill blue" id="kpi-rev-period">—</span>
+          <span id="kpi-rev-sub">—</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-accent-bar" style="background:linear-gradient(90deg,#12b76a,#3dca8d)"></div>
+        <div class="kpi-label">Gross Profit</div>
+        <div class="kpi-value" id="kpi-profit">—</div>
+        <div class="kpi-footer">
+          <span class="kpi-pill up" id="kpi-margin-pill">—</span>
+          <span id="kpi-profit-sub">—</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-accent-bar" style="background:linear-gradient(90deg,#f79009,#fbbf24)"></div>
+        <div class="kpi-label">Profit Margin</div>
+        <div class="kpi-value" id="kpi-margin">—</div>
+        <div class="kpi-footer">
+          <span id="kpi-margin-sub" style="color:var(--text-muted)">—</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-accent-bar" style="background:linear-gradient(90deg,#7c3aed,#a78bfa)"></div>
+        <div class="kpi-label">Units Sold</div>
+        <div class="kpi-value" id="kpi-units">—</div>
+        <div class="kpi-footer">
+          <span id="kpi-units-sub" style="color:var(--text-muted)">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Trend Chart (full width) -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Revenue &amp; Profit Over Time</div>
+          <div class="card-sub" id="trend-sub">Jan 2024 – Jun 2025, monthly</div>
+        </div>
+        <div class="legend-row">
+          <div class="legend-item"><div class="legend-dot" style="background:#635bff"></div>Revenue</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#12b76a"></div>Gross Profit</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="chart-wrap" style="height:220px"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Middle row: Leaderboard + Category breakdown -->
+    <div class="grid-2">
+
+      <!-- Rep Leaderboard -->
+      <div class="card" style="animation-delay:0.25s">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Rep Leaderboard</div>
+            <div class="card-sub">By revenue · all 12 reps</div>
+          </div>
+        </div>
+        <div class="card-body" style="padding-top:12px">
+          <table class="rep-table">
+            <thead>
+              <tr>
+                <th>Representative</th>
+                <th>Revenue</th>
+                <th>Margin</th>
+              </tr>
+            </thead>
+            <tbody id="repBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right column: Category + Region stacked -->
+      <div style="display:flex;flex-direction:column;gap:14px">
+
+        <!-- Category Revenue -->
+        <div class="card" style="animation-delay:0.3s">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Revenue by Category</div>
+              <div class="card-sub">Revenue &amp; profit margin by product line</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="cat-list" id="catList"></div>
+          </div>
+        </div>
+
+        <!-- Region + Segment -->
+        <div class="grid-2" style="gap:14px">
+
+          <!-- Region -->
+          <div class="card" style="animation-delay:0.35s">
+            <div class="card-header">
+              <div class="card-title">By Region</div>
+            </div>
+            <div class="card-body">
+              <div class="region-list" id="regionList"></div>
+            </div>
+          </div>
+
+          <!-- Segment donut -->
+          <div class="card" style="animation-delay:0.4s">
+            <div class="card-header">
+              <div class="card-title">Segment Mix</div>
+            </div>
+            <div class="card-body" style="padding-top:14px">
+              <div class="donut-wrap" style="flex-direction:column;gap:14px;align-items:flex-start">
+                <div class="donut-chart-wrap" style="width:100%;display:flex;justify-content:center">
+                  <div style="position:relative;width:130px;height:130px">
+                    <canvas id="segChart" width="130" height="130"></canvas>
+                    <div class="donut-center">
+                      <div class="donut-center-val" id="donut-val">—</div>
+                      <div class="donut-center-lbl">Total Rev</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="seg-list" id="segList" style="width:100%"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ── VERIFIED DATA ─────────────────────────────────────────────────────────────
+// All figures pre-computed directly from sales_data.csv via Python
+
+const MONTHLY = {
+  '2024-01':{rev:248414,profit:139927,units:596},
+  '2024-02':{rev:230368,profit:128451,units:575},
+  '2024-03':{rev:287434,profit:164785,units:641},
+  '2024-04':{rev:289582,profit:161437,units:866},
+  '2024-05':{rev:262000,profit:146662,units:772},
+  '2024-06':{rev:365797,profit:204936,units:786},
+  '2024-07':{rev:242749,profit:134603,units:495},
+  '2024-08':{rev:317397,profit:174911,units:752},
+  '2024-09':{rev:302761,profit:166163,units:491},
+  '2024-10':{rev:352618,profit:198982,units:744},
+  '2024-11':{rev:321627,profit:177839,units:668},
+  '2024-12':{rev:423501,profit:226156,units:798},
+  '2025-01':{rev:275431,profit:161984,units:593},
+  '2025-02':{rev:220090,profit:126010,units:673},
+  '2025-03':{rev:259007,profit:144698,units:677},
+  '2025-04':{rev:332365,profit:196229,units:770},
+  '2025-05':{rev:324850,profit:178904,units:768},
+  '2025-06':{rev:311008,profit:172953,units:722},
+};
+
+const DATA = {
+  all: {
+    kpi: {rev:5366999, profit:3005631, units:12387},
+    cats: [
+      {name:'Services',       rev:2131547, profit:1296813, margin:60.8},
+      {name:'Office Supplies',rev:1026926, profit:541028,  margin:52.7},
+      {name:'Electronics',    rev:943397,  profit:360465,  margin:38.2},
+      {name:'Software',       rev:747026,  profit:580266,  margin:77.7},
+      {name:'Furniture',      rev:518103,  profit:227060,  margin:43.8},
+    ],
+    regs: [
+      {name:'West',  rev:1483511, profit:856268, margin:57.7},
+      {name:'South', rev:1349738, profit:754837, margin:55.9},
+      {name:'North', rev:1280645, profit:703579, margin:54.9},
+      {name:'East',  rev:1253104, profit:690948, margin:55.1},
+    ],
+    segs: [
+      {name:'Mid-Market',    rev:2019346, profit:1130576, share:37.6, margin:56.0},
+      {name:'Small Business',rev:1783017, profit:1002973, share:33.2, margin:56.3},
+      {name:'Enterprise',    rev:1564635, profit:872082,  share:29.2, margin:55.7},
+    ],
+    reps: [
+      {name:'Leo Fischer',  rev:523246, profit:301972, margin:57.7, units:1157},
+      {name:'Karen Tanaka', rev:498010, profit:285847, margin:57.4, units:1143},
+      {name:'Alice Chen',   rev:480108, profit:272738, margin:56.8, units:975},
+      {name:'Irene Walsh',  rev:472014, profit:268005, margin:56.8, units:1283},
+      {name:'David Kim',    rev:469388, profit:265713, margin:56.6, units:953},
+      {name:'Elena Rossi',  rev:463418, profit:252352, margin:54.5, units:875},
+      {name:'James Brown',  rev:462255, profit:268449, margin:58.1, units:965},
+      {name:'Frank Okafor', rev:416932, profit:236772, margin:56.8, units:711},
+      {name:'Grace Liu',    rev:410933, profit:223537, margin:54.4, units:927},
+      {name:'Bob Martinez', rev:400577, profit:220972, margin:55.2, units:1201},
+      {name:'Clara Singh',  rev:399960, profit:209869, margin:52.5, units:1042},
+      {name:'Henry Patel',  rev:370157, profit:199406, margin:53.9, units:1155},
+    ],
+  },
+  '2024': {
+    kpi: {rev:3644248, profit:2024853, units:8184},
+    cats: [
+      {name:'Services',       rev:1563903, profit:939743, margin:60.1},
+      {name:'Office Supplies',rev:647856,  profit:334855, margin:51.7},
+      {name:'Electronics',    rev:595033,  profit:221524, margin:37.2},
+      {name:'Software',       rev:494732,  profit:382746, margin:77.4},
+      {name:'Furniture',      rev:342724,  profit:145983, margin:42.6},
+    ],
+    regs: [
+      {name:'West',  rev:993140, profit:565898, margin:57.0},
+      {name:'South', rev:909686, profit:511621, margin:56.2},
+      {name:'North', rev:885434, profit:474924, margin:53.6},
+      {name:'East',  rev:855988, profit:472410, margin:55.2},
+    ],
+    segs: [
+      {name:'Mid-Market',    rev:1454085, profit:796204, share:39.9, margin:54.8},
+      {name:'Small Business',rev:1173434, profit:656848, share:32.2, margin:56.0},
+      {name:'Enterprise',    rev:1016729, profit:571802, share:27.9, margin:56.2},
+    ],
+    reps: [
+      {name:'James Brown',  rev:358861, profit:209241, margin:58.3, units:695},
+      {name:'David Kim',    rev:335717, profit:192473, margin:57.3, units:695},
+      {name:'Leo Fischer',  rev:332943, profit:185926, margin:55.8, units:826},
+      {name:'Elena Rossi',  rev:318008, profit:174323, margin:54.8, units:581},
+      {name:'Alice Chen',   rev:317057, profit:178237, margin:56.2, units:634},
+      {name:'Grace Liu',    rev:313107, profit:168188, margin:53.7, units:596},
+      {name:'Bob Martinez', rev:307142, profit:166572, margin:54.2, units:803},
+      {name:'Irene Walsh',  rev:305508, profit:176413, margin:57.7, units:854},
+      {name:'Karen Tanaka', rev:301336, profit:170731, margin:56.7, units:666},
+      {name:'Clara Singh',  rev:261234, profit:130115, margin:49.8, units:564},
+      {name:'Frank Okafor', rev:255961, profit:144825, margin:56.6, units:431},
+      {name:'Henry Patel',  rev:237373, profit:127809, margin:53.8, units:839},
+    ],
+  },
+  '2025': {
+    kpi: {rev:1722751, profit:980778, units:4203},
+    cats: [
+      {name:'Services',       rev:567644, profit:357069, margin:62.9},
+      {name:'Office Supplies',rev:379069, profit:206173, margin:54.4},
+      {name:'Electronics',    rev:348364, profit:138941, margin:39.9},
+      {name:'Software',       rev:252294, profit:197519, margin:78.3},
+      {name:'Furniture',      rev:175379, profit:81076,  margin:46.2},
+    ],
+    regs: [
+      {name:'West',  rev:490371, profit:290370, margin:59.2},
+      {name:'South', rev:440052, profit:243216, margin:55.3},
+      {name:'East',  rev:397116, profit:218537, margin:55.0},
+      {name:'North', rev:395212, profit:228654, margin:57.9},
+    ],
+    segs: [
+      {name:'Small Business',rev:609583, profit:346126, share:35.4, margin:56.8},
+      {name:'Mid-Market',    rev:565261, profit:334373, share:32.8, margin:59.2},
+      {name:'Enterprise',    rev:547906, profit:300280, share:31.8, margin:54.8},
+    ],
+    reps: [
+      {name:'Karen Tanaka', rev:196674, profit:115116, margin:58.5, units:477},
+      {name:'Leo Fischer',  rev:190303, profit:116046, margin:61.0, units:331},
+      {name:'Irene Walsh',  rev:166506, profit:91592,  margin:55.0, units:429},
+      {name:'Alice Chen',   rev:163051, profit:94501,  margin:58.0, units:341},
+      {name:'Frank Okafor', rev:160970, profit:91947,  margin:57.1, units:280},
+      {name:'Elena Rossi',  rev:145410, profit:78029,  margin:53.7, units:294},
+      {name:'Clara Singh',  rev:138726, profit:79754,  margin:57.5, units:478},
+      {name:'David Kim',    rev:133671, profit:73241,  margin:54.8, units:258},
+      {name:'Henry Patel',  rev:132785, profit:71597,  margin:53.9, units:316},
+      {name:'James Brown',  rev:103394, profit:59208,  margin:57.3, units:270},
+      {name:'Grace Liu',    rev:97826,  profit:55349,  margin:56.6, units:331},
+      {name:'Bob Martinez', rev:93435,  profit:54399,  margin:58.2, units:398},
+    ],
+  },
+};
+
+// Avatar palette — distinct colors per rep name (consistent across year switches)
+const REP_COLORS = {
+  'Leo Fischer':  {bg:'#ebe9ff', fg:'#635bff'},
+  'Karen Tanaka': {bg:'#ecfdf5', fg:'#12b76a'},
+  'Alice Chen':   {bg:'#fff7ed', fg:'#f79009'},
+  'Irene Walsh':  {bg:'#fdf4ff', fg:'#7c3aed'},
+  'David Kim':    {bg:'#eff6ff', fg:'#3b82f6'},
+  'Elena Rossi':  {bg:'#fef2f2', fg:'#f04438'},
+  'James Brown':  {bg:'#f0fdf4', fg:'#16a34a'},
+  'Frank Okafor': {bg:'#fff8f0', fg:'#ea7a24'},
+  'Grace Liu':    {bg:'#fdf2f8', fg:'#db2777'},
+  'Bob Martinez': {bg:'#f0f9ff', fg:'#0284c7'},
+  'Clara Singh':  {bg:'#fefce8', fg:'#ca8a04'},
+  'Henry Patel':  {bg:'#f0fdfa', fg:'#0d9488'},
+};
+
+const CAT_COLORS = ['#635bff','#12b76a','#f79009','#7c3aed','#f04438'];
+const REG_COLORS  = {West:'#635bff', South:'#12b76a', North:'#f79009', East:'#7c3aed'};
+const SEG_COLORS  = ['#635bff','#12b76a','#7c3aed'];
+
+let activeYear = 'all';
+let trendChartInst = null, segChartInst = null;
+
+// ── FORMATTERS ────────────────────────────────────────────────────────────────
+function fmtM(v) {
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(2) + 'M';
+  if (v >= 1e3) return '$' + (v / 1e3).toFixed(1) + 'K';
+  return '$' + Math.round(v);
+}
+function fmtK(v) {
+  if (v >= 1e6) return '$' + (v / 1e6).toFixed(1) + 'M';
+  if (v >= 1e3) return '$' + Math.round(v / 1e3) + 'K';
+  return '$' + Math.round(v);
+}
+function fmtPct(v) { return (Math.round(v * 10) / 10) + '%'; }
+
+// ── MONTH LABELS ──────────────────────────────────────────────────────────────
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function monthLabel(key) {
+  const [y, m] = key.split('-');
+  return MONTH_NAMES[+m - 1] + (activeYear === 'all' ? ' \'' + y.slice(2) : '');
+}
+
+// ── YEAR SWITCH ───────────────────────────────────────────────────────────────
+function setYear(yr, btn) {
+  activeYear = yr;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+// ── RENDER ALL ────────────────────────────────────────────────────────────────
+function render() {
+  const d = DATA[activeYear];
+  renderKPIs(d.kpi);
+  renderTrend();
+  renderReps(d.reps);
+  renderCats(d.cats);
+  renderRegions(d.regs);
+  renderSegments(d.segs);
+}
+
+// ── KPIs ──────────────────────────────────────────────────────────────────────
+function renderKPIs(kpi) {
+  const mgPct = kpi.profit / kpi.rev * 100;
+  const months = activeYear === 'all' ? 18 : activeYear === '2024' ? 12 : 6;
+  const label = activeYear === 'all' ? '18-month total' : activeYear === '2024' ? 'Full year 2024' : 'H1 2025';
+
+  document.getElementById('kpi-rev').textContent = fmtM(kpi.rev);
+  document.getElementById('kpi-rev-period').textContent = label;
+  document.getElementById('kpi-rev-sub').textContent = fmtK(kpi.rev / months) + ' / month avg';
+
+  document.getElementById('kpi-profit').textContent = fmtM(kpi.profit);
+  document.getElementById('kpi-margin-pill').textContent = fmtPct(mgPct) + ' margin';
+  document.getElementById('kpi-profit-sub').textContent = fmtK(kpi.profit / kpi.units) + ' per unit';
+
+  document.getElementById('kpi-margin').textContent = fmtPct(mgPct);
+  document.getElementById('kpi-margin-sub').textContent = 'Cost ratio: ' + fmtPct(100 - mgPct);
+
+  document.getElementById('kpi-units').textContent = kpi.units.toLocaleString();
+  document.getElementById('kpi-units-sub').textContent = Math.round(kpi.units / months).toLocaleString() + ' units / month avg';
+}
+
+// ── TREND CHART ───────────────────────────────────────────────────────────────
+function renderTrend() {
+  const keys = Object.keys(MONTHLY).sort().filter(k => activeYear === 'all' || k.startsWith(activeYear));
+  const labels = keys.map(monthLabel);
+  const revs = keys.map(k => Math.round(MONTHLY[k].rev));
+  const profits = keys.map(k => Math.round(MONTHLY[k].profit));
+
+  if (trendChartInst) trendChartInst.destroy();
+  trendChartInst = new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Revenue',
+          data: revs,
+          borderColor: '#635bff',
+          backgroundColor: 'rgba(99,91,255,0.07)',
+          fill: true,
+          tension: 0.42,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#635bff',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 1.5,
+          borderWidth: 2,
+        },
+        {
+          label: 'Gross Profit',
+          data: profits,
+          borderColor: '#12b76a',
+          backgroundColor: 'rgba(18,183,106,0.05)',
+          fill: true,
+          tension: 0.42,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#12b76a',
+          pointBorderColor: '#fff',
+          pointBorderWidth: 1.5,
+          borderWidth: 2,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#fff',
+          titleColor: '#0d1117',
+          bodyColor: '#57606a',
+          borderColor: '#e3e8ef',
+          borderWidth: 1,
+          padding: 10,
+          boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+          callbacks: {
+            label: ctx => '  ' + ctx.dataset.label + ': ' + fmtK(ctx.raw),
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: { color: '#f0f2f5', drawBorder: false },
+          ticks: { color: '#8c959f', font: { size: 11, family: 'Albert Sans' }, maxRotation: 40, autoSkip: true, maxTicksLimit: 14 },
+        },
+        y: {
+          grid: { color: '#f0f2f5', drawBorder: false },
+          ticks: { color: '#8c959f', font: { size: 11, family: 'Albert Sans' }, callback: v => fmtK(v) },
+          border: { display: false },
+        },
+      },
+    },
+  });
+}
+
+// ── REP LEADERBOARD ───────────────────────────────────────────────────────────
+function renderReps(reps) {
+  const maxRev = reps[0].rev;
+  const html = reps.map(r => {
+    const col = REP_COLORS[r.name] || {bg:'#f3f4f6', fg:'#374151'};
+    const initials = r.name.split(' ').map(n => n[0]).join('');
+    const barW = Math.round(r.rev / maxRev * 100);
+    return `
+    <tr>
+      <td>
+        <div class="rep-name-cell">
+          <div class="rep-avatar" style="background:${col.bg};color:${col.fg}">${initials}</div>
+          <div>
+            <div class="rep-name">${r.name}</div>
+            <div class="rep-units">${r.units.toLocaleString()} units</div>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="bar-cell">
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${barW}%;background:${col.fg}"></div>
+          </div>
+          <span class="amount">${fmtK(r.rev)}</span>
+        </div>
+      </td>
+      <td><span class="margin-badge">${fmtPct(r.margin)}</span></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('repBody').innerHTML = html;
+}
+
+// ── CATEGORIES ────────────────────────────────────────────────────────────────
+function renderCats(cats) {
+  const maxRev = cats[0].rev;
+  const mgColors = [
+    {bg:'#ebe9ff',fg:'#635bff'},
+    {bg:'#ecfdf5',fg:'#12b76a'},
+    {bg:'#fff7ed',fg:'#f79009'},
+    {bg:'#fdf4ff',fg:'#7c3aed'},
+    {bg:'#fef2f2',fg:'#f04438'},
+  ];
+  const html = cats.map((c, i) => {
+    const barW = Math.round(c.rev / maxRev * 100);
+    const col = mgColors[i];
+    return `
+    <div class="cat-item">
+      <div class="cat-header">
+        <span class="cat-name">${c.name}</span>
+        <div class="cat-stats">
+          <span class="cat-rev">${fmtK(c.rev)}</span>
+          <span class="cat-mgn-badge" style="background:${col.bg};color:${col.fg}">${fmtPct(c.margin)}</span>
+        </div>
+      </div>
+      <div class="cat-bar-track">
+        <div class="cat-bar-fill" style="width:${barW}%;background:${CAT_COLORS[i]}"></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('catList').innerHTML = html;
+}
+
+// ── REGIONS ───────────────────────────────────────────────────────────────────
+function renderRegions(regs) {
+  const maxRev = regs[0].rev;
+  const totalRev = regs.reduce((s, r) => s + r.rev, 0);
+  const html = regs.map(r => {
+    const barW = Math.round(r.rev / maxRev * 100);
+    const share = Math.round(r.rev / totalRev * 100);
+    const col = REG_COLORS[r.name] || '#635bff';
+    return `
+    <div class="region-item">
+      <div class="region-header">
+        <span class="region-name">${r.name}</span>
+        <span class="region-val">${fmtK(r.rev)}</span>
+      </div>
+      <div class="region-bar-track">
+        <div class="region-bar-fill" style="width:${barW}%;background:${col}"></div>
+      </div>
+      <div class="region-meta">
+        <span>${share}% of total</span>
+        <span>${fmtPct(r.margin)} margin</span>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('regionList').innerHTML = html;
+}
+
+// ── SEGMENT DONUT ─────────────────────────────────────────────────────────────
+function renderSegments(segs) {
+  const totalRev = segs.reduce((s, g) => s + g.rev, 0);
+  document.getElementById('donut-val').textContent = fmtM(totalRev);
+
+  if (segChartInst) segChartInst.destroy();
+  segChartInst = new Chart(document.getElementById('segChart'), {
+    type: 'doughnut',
+    data: {
+      labels: segs.map(s => s.name),
+      datasets: [{
+        data: segs.map(s => Math.round(s.rev)),
+        backgroundColor: SEG_COLORS,
+        borderColor: '#fff',
+        borderWidth: 2.5,
+        hoverBorderWidth: 2.5,
+        hoverOffset: 4,
+      }],
+    },
+    options: {
+      responsive: false,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#fff',
+          titleColor: '#0d1117',
+          bodyColor: '#57606a',
+          borderColor: '#e3e8ef',
+          borderWidth: 1,
+          callbacks: { label: ctx => ' ' + fmtK(ctx.raw) + ' (' + Math.round(ctx.raw / totalRev * 100) + '%)' },
+        },
+      },
+    },
+  });
+
+  const html = segs.map((s, i) => `
+    <div class="seg-item">
+      <div class="seg-dot" style="background:${SEG_COLORS[i]}"></div>
+      <span class="seg-label">${s.name}</span>
+      <span class="seg-pct">${fmtPct(s.share)}</span>
+      <span class="seg-mgn">${fmtPct(s.margin)}</span>
+    </div>`).join('');
+  document.getElementById('segList').innerHTML = html;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
