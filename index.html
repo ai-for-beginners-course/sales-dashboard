@@ -525,6 +525,7 @@
         <button class="filter-btn active" onclick="setYear('all',this)">All time</button>
         <button class="filter-btn" onclick="setYear('2024',this)">2024</button>
         <button class="filter-btn" onclick="setYear('2025',this)">2025</button>
+        <button class="filter-btn" onclick="setYear('2026',this)">2026</button>
       </div>
       <div class="btn-icon">
         <svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="16" y2="18"/></svg>
@@ -698,32 +699,36 @@ const MONTHLY = {
   '2025-04':{rev:332365,profit:196229,units:770},
   '2025-05':{rev:324850,profit:178904,units:768},
   '2025-06':{rev:311008,profit:172953,units:722},
+  '2026-03':{rev:17853,profit:9618,units:14},
 };
 
 const DATA = {
   all: {
-    kpi: {rev:5366999, profit:3005631, units:12387},
+    kpi: {rev:5384852, profit:3015249, units:12401},
     cats: [
       {name:'Services',       rev:2131547, profit:1296813, margin:60.8},
       {name:'Office Supplies',rev:1026926, profit:541028,  margin:52.7},
       {name:'Electronics',    rev:943397,  profit:360465,  margin:38.2},
       {name:'Software',       rev:747026,  profit:580266,  margin:77.7},
       {name:'Furniture',      rev:518103,  profit:227060,  margin:43.8},
+      {name:'Company',        rev:10000,   profit:5000,    margin:50.0},
+      {name:'Now',            rev:7853,    profit:4618,    margin:58.8},
     ],
     regs: [
       {name:'West',  rev:1483511, profit:856268, margin:57.7},
       {name:'South', rev:1349738, profit:754837, margin:55.9},
       {name:'North', rev:1280645, profit:703579, margin:54.9},
       {name:'East',  rev:1253104, profit:690948, margin:55.1},
+      {name:'Test',  rev:17853,   profit:9618,   margin:53.9},
     ],
     segs: [
-      {name:'Mid-Market',    rev:2019346, profit:1130576, share:37.6, margin:56.0},
-      {name:'Small Business',rev:1783017, profit:1002973, share:33.2, margin:56.3},
-      {name:'Enterprise',    rev:1564635, profit:872082,  share:29.2, margin:55.7},
+      {name:'Mid-Market',    rev:2019346, profit:1130576, share:37.5, margin:56.0},
+      {name:'Small Business',rev:1800870, profit:1012591, share:33.4, margin:56.2},
+      {name:'Enterprise',    rev:1564635, profit:872082,  share:29.1, margin:55.7},
     ],
     reps: [
       {name:'Leo Fischer',  rev:523246, profit:301972, margin:57.7, units:1157},
-      {name:'Karen Tanaka', rev:498010, profit:285847, margin:57.4, units:1143},
+      {name:'Karen Tanaka', rev:515863, profit:295465, margin:57.3, units:1157},
       {name:'Alice Chen',   rev:480108, profit:272738, margin:56.8, units:975},
       {name:'Irene Walsh',  rev:472014, profit:268005, margin:56.8, units:1283},
       {name:'David Kim',    rev:469388, profit:265713, margin:56.6, units:953},
@@ -806,6 +811,22 @@ const DATA = {
       {name:'Bob Martinez', rev:93435,  profit:54399,  margin:58.2, units:398},
     ],
   },
+  '2026': {
+    kpi: {rev:17853, profit:9618, units:14},
+    cats: [
+      {name:'Company', rev:10000, profit:5000,  margin:50.0},
+      {name:'Now',     rev:7853,  profit:4618,  margin:58.8},
+    ],
+    regs: [
+      {name:'Test', rev:17853, profit:9618, margin:53.9},
+    ],
+    segs: [
+      {name:'Small Business', rev:17853, profit:9618, share:100.0, margin:53.9},
+    ],
+    reps: [
+      {name:'Karen Tanaka', rev:17853, profit:9618, margin:53.9, units:14},
+    ],
+  },
 };
 
 // Avatar palette — distinct colors per rep name (consistent across year switches)
@@ -873,8 +894,8 @@ function render() {
 // ── KPIs ──────────────────────────────────────────────────────────────────────
 function renderKPIs(kpi) {
   const mgPct = kpi.profit / kpi.rev * 100;
-  const months = activeYear === 'all' ? 18 : activeYear === '2024' ? 12 : 6;
-  const label = activeYear === 'all' ? '18-month total' : activeYear === '2024' ? 'Full year 2024' : 'H1 2025';
+  const months = activeYear === 'all' ? 19 : activeYear === '2024' ? 12 : activeYear === '2025' ? 6 : 1;
+  const label = activeYear === 'all' ? '19-month total' : activeYear === '2024' ? 'Full year 2024' : activeYear === '2025' ? 'H1 2025' : 'Mar 2026';
 
   document.getElementById('kpi-rev').textContent = fmtM(kpi.rev);
   document.getElementById('kpi-rev-period').textContent = label;
